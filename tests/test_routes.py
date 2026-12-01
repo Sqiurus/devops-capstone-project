@@ -186,3 +186,24 @@ class TestAccountService(TestCase):
         resp = self.client.put(f"{BASE_URL}/0", json=payload)
 
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_delete_an_account(self):
+        """It should delete an existing account"""
+        account = self._create_accounts(1)[0]
+        url = f"{BASE_URL}/{account.id}"
+
+        resp = self.client.delete(url)
+
+        self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(resp.get_data(), b"")
+
+        # Verify that the account can no longer be retrieved.
+        read_resp = self.client.get(url)
+        self.assertEqual(read_resp.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_delete_account_not_found(self):
+        """It should return 204 when deleting an account that does not exist"""
+        resp = self.client.delete(f"{BASE_URL}/0")
+
+        self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(resp.get_data(), b"")
