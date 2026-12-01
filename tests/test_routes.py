@@ -159,3 +159,30 @@ class TestAccountService(TestCase):
 
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertEqual(resp.get_json(), [])
+
+    def test_update_an_account(self):
+        """It should update an existing account"""
+        account = self._create_accounts(1)[0]
+        url = f"{BASE_URL}/{account.id}"
+        payload = account.serialize()
+        payload["name"] = f"{account.name} Updated"
+
+        resp = self.client.put(url, json=payload)
+
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.get_json(), payload)
+
+        # Read the account again to verify that the change was saved.
+        read_resp = self.client.get(url)
+        self.assertEqual(read_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(read_resp.get_json()["name"], payload["name"])
+
+    def test_update_account_not_found(self):
+        """It should return 404 when updating an account that does not exist"""
+        account = self._create_accounts(1)[0]
+        payload = account.serialize()
+        payload["id"] = 0
+
+        resp = self.client.put(f"{BASE_URL}/0", json=payload)
+
+        self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
