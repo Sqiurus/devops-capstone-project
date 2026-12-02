@@ -6,7 +6,7 @@ import logging
 import unittest
 import os
 from service import app
-from service.models import Account, DataValidationError, db
+from service.models import Account, DataValidationError, PersistentBase, db
 from tests.factories import AccountFactory
 
 DATABASE_URI = os.getenv(
@@ -175,3 +175,16 @@ class TestAccount(unittest.TestCase):
         """It should not Deserialize an account with a TypeError"""
         account = Account()
         self.assertRaises(DataValidationError, account.deserialize, [])
+
+    def test_persistent_base_init(self):
+        """It should Initialize a PersistentBase with no ID"""
+        model = PersistentBase()
+        self.assertIsNone(model.id)
+
+    def test_account_repr(self):
+        """It should Return the string representation of an account"""
+        account = AccountFactory()
+        account.create()
+
+        expected = f"<Account {account.name} id=[{account.id}]>"
+        self.assertEqual(repr(account), expected)
